@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block body %}
+<section class="hero"><small>LUNA &nbsp; / &nbsp; СТУДИЯ МАССАЖА</small><h1>Онлайн-запись</h1><div>Выберите услугу, специалиста и время</div></section>
+{% if s and people %}
+<div class="layout"><div>
+<section><h2><i>1</i>Услуга</h2><div class="grid">
+{% for x in services %}<a data-pick class="card {{'on' if x.id==s.id}}" href="{{link(s=x.id,d='')}}"><b>{{x.name}}</b><span>{{x.minutes}} мин &nbsp;·&nbsp; {{money(x.price)}}</span></a>{% endfor %}
+</div></section>
+<section><h2><i>2</i>Специалист</h2><a class="detail" href="/team">Опыт и отзывы →</a><div class="grid">
+{% for x in [none]+people %}<a data-pick class="card who {{'on' if p==(x.id if x else 0)}}" href="{{link(p=x.id if x else 0,d='')}}"><em>{{x.name[0] if x else '✦'}}</em><b>{{x.name if x else 'Любой специалист'}}</b></a>{% endfor %}
+</div></section>
+<section id="time"><h2><i>3</i>Дата и время</h2>
+<form class="row" method="get" action="/#time"><input type="hidden" name="s" value="{{s.id}}"><input type="hidden" name="p" value="{{p}}">
+<label>Когда удобно<select name="pref">{% for k,n in [('','В любое время'),('morning','Утром'),('day','Днём'),('evening','Вечером')] %}<option value="{{k}}" {{'selected' if pref==k}}>{{n}}</option>{% endfor %}</select></label><label>Закончить до <input name="limit" type="time" value="{{limit}}"></label><button class="soft">Подобрать</button>{% if limit or pref %}<a data-pick href="{{link(limit='',d='',pref='')}}">Сбросить</a>{% endif %}</form>
+{% if recommended %}<p>Подходящее время</p><div class="tabs">{% for x in recommended %}<a class="on" data-pick href="{{link(d=x[:10],t=x)}}">{{label(x[:10])}} · {{x[11:16]}}</a>{% endfor %}</div>{% endif %}<div class="days">{% for day in days %}<a data-pick class="{{'on' if day==d}} {{'dim' if day not in available}}" href="{{link(d=day)}}">{{weekday(day)}}<b>{{day[8:]}}</b>{{label(day).split()[1][:3]}}</a>{% endfor %}</div>
+<div class="times">{% for x in times %}<a data-pick class="{{'on' if t==x}}" href="{{link(t=x)}}">{{x[11:16]}}</a>{% else %}<p>Нет свободных окон. Измените дату или условия подбора.</p>{% endfor %}</div><br><a href="{{url_for('waitlist',s=s.id,p=p,d=d)}}">Нет удобного времени? Встать в лист ожидания →</a></section>
+</div><aside><section><h2>Ваш визит</h2><span>Услуга</span><b>{{s.name}}</b><span>Специалист</span><b>{{chosen.name if chosen else 'Любой специалист'}}</b><span>Дата и время · МСК</span><b>{{label(d) if d else 'Нет доступных дат'}}{% if t %}, {{t[11:16]}}–{{finish}}{% endif %}</b>
+{% if first and not t %}<a data-pick class="quick" href="{{link(d=first[:10],t=first)}}">✦ &nbsp; Ближайшее окно <strong>{{label(first[:10])}}, {{first[11:16]}} &nbsp; →</strong></a>{% endif %}
+<hr><div class="row"><b>{{s.minutes}} мин</b><strong>{{money(s.price)}}</strong></div>
+{% if t %}<a class="btn" href="{{url_for('contact',s=s.id,p=chosen.id,t=t)}}">Продолжить &nbsp; →</a>{% else %}<a class="btn" href="#time">Выбрать время</a>{% endif %}
+<center>Без регистрации</center></section></aside></div>
+{% else %}<section>Сейчас запись недоступна. Попробуйте позже.</section>{% endif %}
+{% endblock %}

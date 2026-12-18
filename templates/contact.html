@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block body %}<section class="single"><a href="{{url_for('home',s=s.id,p=p.id,d=t[:10],t=t)}}">← Изменить выбор</a><h1>Ваши контакты</h1>{{summary(v)}}
+<form method="post" action="/book">{{csrf()}}{% for k,val in [('s',s.id),('p',p.id),('t',t),('price',s.price),('minutes',s.minutes)] %}<input type="hidden" name="{{k}}" value="{{val}}">{% endfor %}
+<label>Имя<input required name="client" autocomplete="given-name" maxlength="70" value="{{request.form.get('client','')}}"></label><small>{{errors.client}}</small>
+<label>Телефон<input required name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+7 000 000-00-00" value="{{request.form.get('phone','')}}"></label><small>{{errors.phone}}</small>
+<label>Промокод, сертификат или бонусы<input id="coupon" name="code" maxlength="32" value="{{request.form.get('code','')}}" placeholder="Необязательно"></label><small>{{errors.code}}</small><p id="quote" aria-live="polite"></p><button class="btn">Подтвердить запись</button></form></section>{% endblock %}

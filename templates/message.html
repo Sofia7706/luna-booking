@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<section class="single"><h1>{{title}}</h1><p>{{info}}</p>{% if cancel %}<form method="post">{{csrf()}}<button class="btn">Да, отменить запись</button></form><br>{% endif %}<a href="/">К выбору услуг</a></section>{% endblock %}

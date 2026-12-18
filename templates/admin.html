@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block body %}
+<div class="row"><h1>{{tabs[tab]}}</h1><form action="/logout" method="post">{{csrf()}}<button>Выйти</button></form></div>
+<div class="tabs">{% for k,n in tabs.items() %}<a class="{{'on' if tab==k}}" href="{{url_for('admin',tab=k,day=day)}}">{{n}}</a>{% endfor %}<a href="/admin/stats?day={{day}}">Аналитика</a><a href="/admin/studio">Студия</a></div>
+{% if tab in ['calendar','shift'] %}<section><form class="row"><input type="hidden" name="tab" value="{{tab}}"><input aria-label="Дата" type="date" name="day" required value="{{day}}">
+{% if tab=='calendar' %}<select name="pid" aria-label="Специалист"><option value="">Все специалисты</option>{% for p in people %}<option value="{{p.id}}" {{'selected' if request.args.pid==p.id|string}}>{{p.name}}</option>{% endfor %}</select>
+<select name="status" aria-label="Статус"><option value="">Все статусы</option>{% for k,n in statuses.items() %}<option value="{{k}}" {{'selected' if request.args.status==k}}>{{n}}</option>{% endfor %}</select>{% endif %}<button>Показать</button></form>
+{% if tab=='calendar' %}<hr>Подтверждено записей — {{count}} &nbsp; · &nbsp; Сумма выполненных услуг — <b>{{money(total)}}</b>{% endif %}</section>{% endif %}
+{% if tab=='calendar' %}<section><div class="row"><a href="/admin">Сегодня</a><b>{{label(day)}}</b></div><div class="days">{% for dt in week(day) %}<a class="{{'on' if dt==day}}" href="{{url_for('admin',day=dt,pid=request.args.pid,status=request.args.status)}}">{{weekday(dt)}}<b>{{dt[8:]}}</b></a>{% endfor %}</div></section>{% endif %}<small>{{err.main}}</small>
+{% if tab!='calendar' %}
+{% macro field(k,title,value,kind='text') %}<label>{{title}}<input required type="{{kind}}" name="{{k}}" value="{{request.form.get(k,value)}}"><small>{{err[k]}}</small></label>{% endmacro %}
+<section id="edit"><h2>{{'Изменить' if edit else 'Добавить'}}</h2><form method="post" class="row">{{csrf()}}<input type="hidden" name="id" value="{{edit.id if edit else ''}}">
+{% if tab=='shift' %}<label>Специалист<select required name="pid">{% for p in people %}<option value="{{p.id}}" {{'selected' if request.form.get('pid',edit.pid|string)==p.id|string}}>{{p.name}}</option>{% endfor %}</select><small>{{err.pid}}</small></label>
+{{field('day','Дата',day,'date')}}{{field('a','Начало',edit.start[11:16] if edit else '10:00','time')}}{{field('b','Конец',edit.finish[11:16] if edit else '20:00','time')}}
+{% else %}{{field('name','Имя' if tab=='person' else 'Название',edit.name if edit else '')}}
+{% if tab=='service' %}{{field('minutes','Минуты',edit.minutes if edit else 60,'number')}}{{field('price','Цена, ₽',money(edit.price)[:-2]|replace(' ','') if edit else '')}}
+{% else %}<label><input type="checkbox" name="active" {{'checked' if (not edit or edit.active)}}> Активен</label>{% endif %}{% endif %}
+<button>Сохранить</button>{% if edit %}<a href="?tab={{tab}}&day={{day}}">Отмена</a>{% endif %}</form></section>{% endif %}
+<section>{% for x in data %}<div class="line">
+{% if tab=='calendar' %}<strong>{{x.start[11:16]}}–{{x.finish[11:16]}}</strong><div><b>{{x.client}}</b><span>{{x.phone}}</span></div><div>{{x.service}} · {{money(x.price)}}<span>{{x.person}}</span></div><b>{{statuses[x.status]}}</b>
+{% if x.status=='ok' %}<form method="post" data-confirm="Изменить статус? Вернуть прежний статус будет нельзя.">{{csrf()}}<input type="hidden" name="id" value="{{x.id}}"><select name="status" required aria-label="Новый статус"><option value="">Статус</option>{% for k in ['done','cancel','miss'] %}<option value="{{k}}">{{statuses[k]}}</option>{% endfor %}</select> <button>Применить</button></form>{% endif %}
+{% else %}<b>{{x.name}}</b><div>{% if tab=='service' %}{{x.minutes}} мин · {{money(x.price)}}{% elif tab=='person' %}{{'Активен' if x.active else 'Неактивен'}}{% else %}{{x.start[11:16]}}–{{x.finish[11:16]}}{% endif %}</div>
+<a href="?tab={{tab}}&day={{day}}&edit={{x.id}}#edit">Изменить</a><form method="post" action="?tab={{tab}}&day={{day}}" data-confirm="Удалить из расписания или справочника? Созданные записи сохранятся.">{{csrf()}}<input type="hidden" name="id" value="{{x.id}}"><button class="soft" name="delete" value="1">Удалить</button></form>{% endif %}</div>
+{% else %}Здесь пока нет данных.{% endfor %}</section>{% endblock %}
