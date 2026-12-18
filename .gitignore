@@ -1,0 +1,9 @@
+*.db*
+.env
+__pycache__/
+lib/
+.venv/
+
+runtime/
+.ruff_cache/
+*.zip
